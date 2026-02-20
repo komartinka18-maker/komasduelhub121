@@ -1,0 +1,116 @@
+-- ============================================================
+-- KOMA'S DUEL v10.0 - EXACT 22st UI & BYPASS
+-- ============================================================
+
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/BocusProject/VenyxLib/main/source.lua"))()
+local Window = Library.new("Koma's Duel | 22st Edition", 5013109572)
+
+-- --- THEME (TikTok Style) ---
+local CombatPage = Window:addPage("Combat", 5012544693)
+local MovePage = Window:addPage("Movement", 5012544693)
+local VisualPage = Window:addPage("Visuals", 5012544693)
+
+local CombatSection = CombatPage:addSection("Main Features")
+local MoveSection = MovePage:addSection("Bypass Movement")
+local VisualSection = VisualPage:addSection("Settings")
+
+-- --- VARIABLES ---
+local speedValue = 28
+local speedEnabled = false
+local autoSteal = false
+local stealReach = 35
+local spinBot = false
+local infJump = true
+
+-- --- MOVEMENT (THE REAL BYPASS) ---
+MoveSection:addToggle("Speed Bypass (V)", false, function(Value)
+    speedEnabled = Value
+end)
+
+MoveSection:addSlider("Speed Intensity", 28, 1, 100, function(Value)
+    speedValue = Value
+end)
+
+-- --- COMBAT ---
+CombatSection:addToggle("Auto Steal Items", false, function(Value)
+    autoSteal = Value
+end)
+
+CombatSection:addSlider("Steal Distance", 35, 10, 100, function(Value)
+    stealReach = Value
+end)
+
+CombatSection:addToggle("Spinbot (N)", false, function(Value)
+    spinBot = Value
+end)
+
+-- --- VISUALS ---
+VisualSection:addSlider("Field of View", 90, 70, 120, function(Value)
+    workspace.CurrentCamera.FieldOfView = Value
+end)
+
+-- --- BYPASS ENGINE (HEARTBEAT - ANTI KICK) ---
+game:GetService("RunService").Heartbeat:Connect(function()
+    if speedEnabled then
+        pcall(function()
+            local char = game.Players.LocalPlayer.Character
+            local root = char.HumanoidRootPart
+            local hum = char.Humanoid
+            if hum.MoveDirection.Magnitude > 0 then
+                -- Ezt a számot (50) növeld, ha még mindig kidob (pl. 55-re)
+                root.CFrame = root.CFrame + (hum.MoveDirection * (speedValue / 50))
+            end
+        end)
+    end
+end)
+
+-- --- AUTO STEAL LOOP ---
+task.spawn(function()
+    while true do
+        if autoSteal then
+            pcall(function()
+                for _, v in pairs(game.Workspace:GetChildren()) do
+                    local cd = v:FindFirstChildOfClass("ClickDetector") or (v:FindFirstChild("Handle") and v.Handle:FindFirstChildOfClass("ClickDetector"))
+                    if cd then
+                        local dist = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - (v:IsA("Model") and v:GetModelCFrame().Position or v.Position)).Magnitude
+                        if dist < stealReach then fireclickdetector(cd) end
+                    end
+                end
+            end)
+        end
+        task.wait(0.05)
+    end
+end)
+
+-- --- SPINBOT LOOP ---
+task.spawn(function()
+    while true do
+        if spinBot then
+            pcall(function()
+                game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame *= CFrame.Angles(0, math.rad(60), 0)
+            end)
+        end
+        task.wait()
+    end
+end)
+
+-- --- KEYBINDS ---
+game:GetService("UserInputService").InputBegan:Connect(function(input, processed)
+    if processed then return end
+    if input.KeyCode == Enum.KeyCode.V then
+        speedEnabled = not speedEnabled
+    elseif input.KeyCode == Enum.KeyCode.N then
+        spinBot = not spinBot
+    end
+end)
+
+-- --- INF JUMP ---
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if infJump then
+        pcall(function()
+            game.Players.LocalPlayer.Character.HumanoidRootPart.Velocity = Vector3.new(0, 42, 0)
+        end)
+    end
+end)
+
+print("Koma's Duel Loaded!")
